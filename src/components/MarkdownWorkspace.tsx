@@ -84,7 +84,7 @@ export default function MarkdownWorkspace() {
 
   function deleteSelected() {
     if (!selected) return;
-    if (!window.confirm("Delete “" + selected.title + ””? This cannot be undone.")) return;
+    if (!window.confirm("Delete \"" + selected.title + "\"? This cannot be undone.")) return;
     const remaining = documents.filter((document) => document.id !== selected.id);
     setDocuments(remaining); setSelectedId(remaining[0]?.id ?? null);
   }
