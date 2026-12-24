@@ -45,7 +45,7 @@ Prefer a working, understandable foundation over introducing dependencies and ab
 - **Vault:** encrypted credentials and sensitive records.
 - **Settings:** appearance, storage, and application preferences.
 
-The current sidebar and page shells are the first structural implementation. The module pages are placeholders until their data and interaction models are designed.
+The sidebar and page shells provide the application structure. Markdown now has an initial local document workflow; Vault and Projects remain planned modules.
 
 ## 4. Technology direction
 
@@ -99,10 +99,15 @@ Each module should have explicit interfaces and avoid reaching into another modu
 
 - [ ] Decide document storage model (managed workspace files vs user-selected folders)
 - [ ] Document browser and folder navigation
-- [ ] Editor and preview
-- [ ] Save, rename, delete, and recovery behavior
-- [ ] Search
-- [ ] Import/export and backup considerations
+- [x] Basic Markdown editor
+- [x] Basic rendered preview (headings, paragraphs, lists, quotes, code blocks, inline emphasis)
+- [x] Create, rename, and delete documents
+- [x] Search document titles and content
+- [x] Import and export Markdown files
+- [x] Automatic persistence to WebView localStorage
+- [ ] Decide and implement managed workspace files vs user-selected folders
+- [ ] Recovery, backup, and migration behavior
+- [ ] Rich editor features and keyboard shortcuts
 
 ### Phase 2 — Vault
 
@@ -166,6 +171,6 @@ Before persistent modules ship, define:
 
 ## 11. Current implementation status
 
-The current repository contains the initial Tauri/React scaffold and the first branded UI shell. Markdown, Vault, Projects persistence, SQLite integration, and encryption are not implemented yet.
+The repository contains the Tauri/React application shell and an initial Markdown module. Markdown documents currently persist in the WebView's localStorage and can be imported from or exported to .md files. This is an MVP persistence layer, not yet a managed filesystem workspace or SQLite-backed store. Vault, Projects persistence, SQLite integration, and encryption are not implemented.
 
-The immediate next milestone is to validate the desktop shell locally, then implement the Markdown data model and file workflow before beginning Vault cryptography.
+The immediate next milestone is to run the frontend and native desktop builds, validate the Markdown workflow, and then replace the prototype storage adapter with a deliberate Tauri filesystem or SQLite persistence layer. Vault should follow only after its threat model and key lifecycle are designed.
