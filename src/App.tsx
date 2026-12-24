@@ -115,7 +115,7 @@ function App() {
             <div className="welcome-actions">
               <button className="primary-action" onClick={() => folderInput.current?.click()}><span>＋</span> Open folder</button>
               <button className="secondary-action" onClick={() => { setCurrentWorkspace(null); setActive("markdown"); setScreen("workspace"); }}>Open Markdown</button>
-              <input ref={folderInput} className="hidden-folder-input" type="file" multiple onChange={handleFolderSelect} />
+              <input ref={(node) => { folderInput.current = node; node?.setAttribute("webkitdirectory", ""); }} className="hidden-folder-input" type="file" multiple onChange={handleFolderSelect} />
             </div>
             <div className="welcome-hint">Choose a folder to add it to your recent workspace list.</div>
           </div>
