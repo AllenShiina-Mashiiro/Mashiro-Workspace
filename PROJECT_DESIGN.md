@@ -36,6 +36,10 @@ Markdown documents remain in the WebView's localStorage under `mashiro.workspace
 - Add dependencies only when the corresponding capability is designed and implemented.
 - Never display a ready state before initialization succeeds.
 
+## Plugin extensibility (reserved)
+
+A top-level `plugins/` directory is reserved for future extensions. It currently contains documentation only; the application has no plugin discovery, loading, execution, installation, or update mechanism. Do not describe plugins as supported until a versioned plugin API, manifest schema, permission model, execution boundary, lifecycle, and compatibility policy are implemented and tested. See [`plugins/README.md`](plugins/README.md) for the preliminary package layout and security requirements.
+
 ## Technology direction
 
 | Layer | Current / planned |
@@ -89,6 +93,15 @@ Markdown documents remain in the WebView's localStorage under `mashiro.workspace
 - [ ] Code relationship graph
 - [ ] Command visualization
 - [ ] Workflow graph editor
+
+### Phase 5 — Plugin platform (reserved; not implemented)
+- [ ] Define plugin use cases and extension points
+- [ ] Versioned plugin manifest and host API
+- [ ] Permission and capability model
+- [ ] Sandboxed execution boundary and trust policy
+- [ ] Plugin discovery, enable/disable, lifecycle, and error isolation
+- [ ] Install/update/uninstall and compatibility checks
+- [ ] Developer documentation and sample plugin
 
 ## Engineering workflow
 
