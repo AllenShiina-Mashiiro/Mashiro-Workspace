@@ -1,0 +1,68 @@
+:root {
+  color-scheme: dark;
+
+  /*
+   * The interface uses rem-based sizing. 1rem follows the window size, so all
+   * chrome (text, controls, spacing, panels) scales together. CSS pixels
+   * already account for the operating system's display scaling.
+   */
+  --ui-base: clamp(17px, calc(11px + 0.24vw + 0.22vh), 26px);
+  font-size: var(--ui-base);
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-editor: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.84rem;
+  --text-ui: 0.9rem;
+  --text-base: 0.95rem;
+  --text-md: 1.02rem;
+  --text-lg: 1.12rem;
+  --text-xl: 1.32rem;
+  --text-page-title: clamp(1.75rem, 1.35rem + 1.1vw, 2.35rem);
+
+  --bg: #17181c;
+  --bg-deep: #131418;
+  --panel: #1e2024;
+  --panel-2: #23262b;
+  --panel-3: #2a2e35;
+  --panel-4: #323740;
+  --border: #30343b;
+  --border-strong: #3d424b;
+  --text: #dcdfe5;
+  --text-strong: #f0f2f6;
+  --text-secondary: #a6acb7;
+  --text-muted: #858c98;
+  --accent: #8fb4ee;
+  --accent-strong: #5f8ad0;
+  --accent-soft: rgba(95, 138, 208, 0.18);
+  --accent-border: rgba(143, 180, 238, 0.42);
+  --selection: #2b3d58;
+  --primary: #3f6bab;
+  --primary-hover: #4c7abf;
+  --primary-border: #7195cf;
+  --success: #72b792;
+  --danger: #d08e92;
+  --shadow: 0 1.4rem 4rem rgba(0, 0, 0, 0.32);
+
+  --titlebar-height: 3rem;
+  --tabs-height: 2.75rem;
+  --rail-width: 3.2rem;
+  --statusbar-height: 1.85rem;
+  --content-max-width: 84rem;
+
+  --radius-xs: 0.22rem;
+  --radius-sm: 0.32rem;
+  --radius-md: 0.45rem;
+  --radius-lg: 0.65rem;
+  --transition-fast: 120ms ease;
+  --transition-base: 180ms ease;
+}
+
+:root[data-density="compact"] {
+  --ui-base: clamp(16px, calc(10.5px + 0.23vw + 0.21vh), 24px);
+  --titlebar-height: 2.8rem;
+  --tabs-height: 2.55rem;
+  --rail-width: 3rem;
+  --statusbar-height: 1.75rem;
+}

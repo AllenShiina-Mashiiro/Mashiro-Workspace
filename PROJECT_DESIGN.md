@@ -15,23 +15,25 @@ Mashiro Workspace is a local-first desktop environment for notes, projects, and 
 
 ## Current experience
 
-1. **Startup:** reads local UI preferences and recent workspace metadata before showing the next screen.
-2. **Welcome screen:** provides an Open Folder entry point, Markdown shortcut, recent workspace list, and search.
-3. **Workbench:** title bar, activity rail, project navigation, editor tabs, and module content.
-4. **Settings:** comfortable/compact density preference, persisted locally.
-5. **Markdown:** create, edit, rename, delete, search, preview, import, export, and localStorage persistence.
+1. **Startup:** a branded splash rendered from `index.html` is visible while the frontend bundle loads. Local preferences are read synchronously, so the app does not add an artificial waiting period.
+2. **Welcome screen:** an IDE-style project launcher with category navigation, project search, Open Folder / New Markdown actions, recent-workspace rows with relative timestamps, and removable entries. It deliberately avoids marketing hero sections.
+3. **Workbench:** title bar, activity rail, collapsible workspace sidebar, editor tabs, page content, and a bottom status bar. The sidebar collapses automatically in narrow windows and can be reopened from the title bar.
+4. **Settings:** persisted comfortable/compact density plus Markdown editor font size and line height, both independent of the interface scale.
+5. **Markdown:** create, edit, rename, delete, search, preview, import, export, and localStorage persistence. Editor typography is configurable in Settings.
 
 ## Important current limitation
 
 The browser folder picker currently records the selected folder's display name and a recent-workspace entry. It does **not** obtain a durable native filesystem permission, resolve a reliable absolute path, create a project directory, or enumerate and edit files in that folder. Reopening a recent entry restores the UI context only. A later milestone must integrate Tauri's native dialog and filesystem APIs, permissions/capabilities, and a deliberate project model before claiming real project-folder support.
 
-Markdown documents remain in the WebView's localStorage under `mashiro.workspace.markdown.v1`. Recent workspace metadata uses `mashiro.workspace.recent.v1`; appearance density uses `mashiro.workspace.settings.v1`. These are prototype persistence layers, not SQLite or native file storage.
+Markdown documents remain in the WebView's localStorage under `mashiro.workspace.markdown.v1`. Recent workspace metadata uses `mashiro.workspace.recent.v1`; interface density and editor typography use `mashiro.workspace.settings.v1`. These are prototype persistence layers, not SQLite or native file storage.
 
 ## Visual system
 
-- The startup screen is an intentional branded loading state shown while local preferences are restored.
-- Interface typography prefers JetBrains Mono, with Cascadia Code and Consolas fallbacks; a future packaged font asset should make typography consistent on machines without JetBrains Mono installed.
-- The visual refresh increases interface text sizes and uses responsive CSS sizing/layout for different window dimensions.
+- The startup screen is an intentional branded loading state shown while the frontend loads, not a fixed delay.
+- Interface chrome uses the system UI font (`Segoe UI Variable Text` / `Segoe UI` on Windows) to match the reference JetBrains IDE screenshots. This deliberately revises the original "JetBrains Mono for the whole interface" direction. JetBrains Mono, with Cascadia Code / Cascadia Mono / Consolas fallbacks, remains the editor, preview, and code font.
+- Interface sizing is `rem`-based. The root font size follows the window through `clamp()`, and controls, spacing, panels, icons, and status bars scale together. Comfortable and Compact densities adjust the baseline.
+- Markdown editor font size (12–24 px) and line height (1.4–2.2) are independent user settings and are not affected by window size.
+- Layout is responsive: the workspace sidebar collapses below 1280 px and can be reopened, while overview and settings grids fall back to a single column when their content area becomes narrow.
 
 ## Architecture principles
 
@@ -54,6 +56,8 @@ A top-level `plugins/` directory is reserved for future extensions. It currently
 | UI | React 19 + TypeScript |
 | Build | Vite |
 | Native operations | Rust |
+| Interface typography | System UI font; responsive `rem` scale |
+| Editor typography | JetBrains Mono stack; configurable font size and line height |
 | Relational persistence | SQLite, planned |
 | Markdown editor | Current textarea; CodeMirror 6 considered later |
 | Vault key derivation | Argon2id, planned |
@@ -67,7 +71,12 @@ A top-level `plugins/` directory is reserved for future extensions. It currently
 - [x] Branded startup screen
 - [x] IDE-inspired workbench shell
 - [x] Welcome screen and recent workspace metadata
+- [x] IDE-style project launcher with search and recent-project management
+- [x] Collapsible workspace sidebar and bottom status bar
 - [x] Persisted comfortable/compact density preference
+- [x] Responsive interface typography scale
+- [x] Independent Markdown editor font size and line height settings
+- [ ] Draggable panel resizing and persisted panel layout
 - [ ] Native window chrome and polished window controls
 - [ ] Automated checks and basic test structure
 
