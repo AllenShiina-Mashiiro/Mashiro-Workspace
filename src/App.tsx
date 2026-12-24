@@ -1,5 +1,6 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
+import "./App.polish.css";
 import MarkdownWorkspace from "./components/MarkdownWorkspace";
 
 type Section = "overview" | "markdown" | "vault" | "projects" | "settings";
@@ -37,10 +38,21 @@ function App() {
   const folderInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    let active = true;
+    // Keep the branded startup screen visible long enough to feel intentional,
+    // while local preferences are restored before entering the welcome screen.
+    const startedAt = Date.now();
     setRecent(readStored<Workspace[]>(STORAGE_KEY, []));
     const settings = readStored<{ density?: Density }>(SETTINGS_KEY, {});
     if (settings.density) setDensity(settings.density);
-    setInitialized(true);
+    const remaining = Math.max(0, 900 - (Date.now() - startedAt));
+    const timer = window.setTimeout(() => {
+      if (active) setInitialized(true);
+    }, remaining);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
