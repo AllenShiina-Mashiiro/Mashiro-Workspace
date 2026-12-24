@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
+import MarkdownWorkspace from "./components/MarkdownWorkspace";
 
 type Section = "overview" | "markdown" | "vault" | "projects" | "settings";
 
@@ -161,7 +162,7 @@ function App() {
             </>
           )}
 
-          {active === "markdown" && <ModulePage icon="M" title="Markdown" subtitle="A focused space for writing and organizing your documents." status="In development" description="The Markdown workspace will bring local documents, editing, preview, and search together." />}
+          {active === "markdown" && <MarkdownWorkspace />}
           {active === "vault" && <ModulePage icon="▣" title="Vault" subtitle="A private place for information that matters." status="Planned" description="Vault will use encrypted local storage for credentials and sensitive records. Security foundations will be implemented before storing real secrets." />}
           {active === "projects" && <ModulePage icon="▤" title="Projects" subtitle="Organize work into focused spaces." status="Planned" description="Projects will provide a home for related documents, tools, and workspace settings." />}
           {active === "settings" && <ModulePage icon="⚙" title="Settings" subtitle="Make the workspace feel right for you." status="In development" description="Application preferences, appearance, storage, and security settings will live here." />}
