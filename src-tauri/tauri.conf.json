@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "mashiro-workspace",
+  "productName": "Mashiro Workspace",
   "version": "0.1.0",
   "identifier": "com.allenshiina.mashiro-workspace",
   "build": {
@@ -12,9 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "mashiro-workspace",
-        "width": 800,
-        "height": 600
+        "title": "Mashiro Workspace",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 900,
+        "minHeight": 640
       }
     ],
     "security": {
