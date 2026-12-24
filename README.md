@@ -20,8 +20,12 @@ The first application shell includes:
 - Module entry points for Markdown, Vault, Projects, and Settings
 - Startup splash screen
 - Responsive content layout for desktop windows
+- Markdown document list and editor
+- Basic Markdown preview
+- Local browser-storage persistence
+- Markdown import and export
 
-The module pages are currently structural placeholders. Markdown persistence, the encrypted Vault, and project data management have not been implemented yet.
+The Markdown module now supports creating, editing, renaming, searching, deleting, previewing, importing, and exporting documents. Documents are automatically persisted in the Tauri WebView's localStorage for this MVP. This is not yet direct filesystem-backed storage. Vault encryption and project data management are not implemented yet.
 
 ## Development
 
