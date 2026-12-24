@@ -27,6 +27,12 @@ The browser folder picker currently records the selected folder's display name a
 
 Markdown documents remain in the WebView's localStorage under `mashiro.workspace.markdown.v1`. Recent workspace metadata uses `mashiro.workspace.recent.v1`; appearance density uses `mashiro.workspace.settings.v1`. These are prototype persistence layers, not SQLite or native file storage.
 
+## Visual system
+
+- The startup screen is an intentional branded loading state shown while local preferences are restored.
+- Interface typography prefers JetBrains Mono, with Cascadia Code and Consolas fallbacks; a future packaged font asset should make typography consistent on machines without JetBrains Mono installed.
+- The visual refresh increases interface text sizes and uses responsive CSS sizing/layout for different window dimensions.
+
 ## Architecture principles
 
 - Local-first by default; cloud sync is optional.
