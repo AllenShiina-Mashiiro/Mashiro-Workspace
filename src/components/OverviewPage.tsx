@@ -1,4 +1,5 @@
 import Icon from "./Icon";
+import { useI18n } from "../lib/i18n";
 import type { Section } from "../types";
 
 interface OverviewPageProps {
@@ -7,19 +8,19 @@ interface OverviewPageProps {
 }
 
 export default function OverviewPage({ workspaceName, onNavigate }: OverviewPageProps) {
+  const { t } = useI18n();
+
   return (
     <section className="page-container" aria-labelledby="overview-title">
       <header className="page-header">
         <div>
-          <div className="eyebrow">WORKSPACE</div>
+          <div className="eyebrow">{t("overview.eyebrow")}</div>
           <h1 id="overview-title">{workspaceName}</h1>
-          <p className="page-description">
-            A focused place for documents, projects, and developer tools.
-          </p>
+          <p className="page-description">{t("overview.description")}</p>
         </div>
         <span className="badge badge--ready">
           <i className="status-dot" />
-          Ready
+          {t("app.ready")}
         </span>
       </header>
 
@@ -34,7 +35,7 @@ export default function OverviewPage({ workspaceName, onNavigate }: OverviewPage
           </span>
           <span className="module-card-copy">
             <strong>Markdown</strong>
-            <small>Write, preview, import, and export documents.</small>
+            <small>{t("overview.markdownDescription")}</small>
           </span>
           <Icon name="arrowUpRight" className="module-card-arrow" />
         </button>
@@ -48,8 +49,8 @@ export default function OverviewPage({ workspaceName, onNavigate }: OverviewPage
             <Icon name="projects" />
           </span>
           <span className="module-card-copy">
-            <strong>Projects</strong>
-            <small>Organize related workspaces. Native folders are planned.</small>
+            <strong>{t("section.projects")}</strong>
+            <small>{t("overview.projectsDescription")}</small>
           </span>
           <Icon name="arrowUpRight" className="module-card-arrow" />
         </button>
@@ -63,8 +64,8 @@ export default function OverviewPage({ workspaceName, onNavigate }: OverviewPage
             <Icon name="vault" />
           </span>
           <span className="module-card-copy">
-            <strong>Vault</strong>
-            <small>Encrypted local storage for sensitive information. Planned.</small>
+            <strong>{t("section.vault")}</strong>
+            <small>{t("overview.vaultDescription")}</small>
           </span>
           <Icon name="arrowUpRight" className="module-card-arrow" />
         </button>
@@ -74,8 +75,8 @@ export default function OverviewPage({ workspaceName, onNavigate }: OverviewPage
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>Getting started</h2>
-              <p>Continue with a tool that is available today.</p>
+              <h2>{t("overview.gettingStarted")}</h2>
+              <p>{t("overview.gettingStartedDescription")}</p>
             </div>
           </div>
           <div className="callout-card">
@@ -83,15 +84,15 @@ export default function OverviewPage({ workspaceName, onNavigate }: OverviewPage
               <Icon name="markdown" />
             </span>
             <div className="callout-copy">
-              <strong>Start with a Markdown document</strong>
-              <p>Create a note, keep ideas in plain text, and preview the formatting.</p>
+              <strong>{t("overview.startMarkdownTitle")}</strong>
+              <p>{t("overview.startMarkdownDescription")}</p>
             </div>
             <button
               type="button"
               className="button button--secondary"
               onClick={() => onNavigate("markdown")}
             >
-              Open Markdown
+              {t("overview.openMarkdown")}
             </button>
           </div>
         </section>
@@ -99,25 +100,35 @@ export default function OverviewPage({ workspaceName, onNavigate }: OverviewPage
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>Workspace status</h2>
-              <p>What is available in this build.</p>
+              <h2>{t("overview.workspaceStatus")}</h2>
+              <p>{t("overview.workspaceStatusDescription")}</p>
             </div>
           </div>
           <ul className="status-list">
             <li>
               <span className="status-dot" />
-              <span>Markdown editor</span>
-              <small>Available</small>
+              <span>{t("overview.statusMarkdown")}</span>
+              <small>{t("app.available")}</small>
+            </li>
+            <li>
+              <span className="status-dot" />
+              <span>{t("overview.statusNativeFiles")}</span>
+              <small>{t("app.available")}</small>
+            </li>
+            <li>
+              <span className="status-dot" />
+              <span>{t("overview.statusCodeViewer")}</span>
+              <small>{t("app.available")}</small>
+            </li>
+            <li>
+              <span className="status-dot" />
+              <span>{t("overview.statusTerminal")}</span>
+              <small>{t("app.available")}</small>
             </li>
             <li>
               <span className="status-dot status-dot--muted" />
-              <span>Native project files</span>
-              <small>Planned</small>
-            </li>
-            <li>
-              <span className="status-dot status-dot--muted" />
-              <span>Encrypted Vault</span>
-              <small>Planned</small>
+              <span>{t("overview.statusVault")}</span>
+              <small>{t("app.planned")}</small>
             </li>
           </ul>
         </section>

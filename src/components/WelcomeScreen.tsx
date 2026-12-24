@@ -1,8 +1,11 @@
 import { useMemo, useState } from "react";
+import { APP_NAME, APP_VERSION } from "../app-info";
+import { formatRelativeTime } from "../lib/format";
+import { useI18n } from "../lib/i18n";
+import { isTauri } from "../lib/tauri";
+import type { Workspace } from "../types";
 import BrandMark from "./BrandMark";
 import Icon from "./Icon";
-import { formatRelativeTime } from "../lib/format";
-import type { Workspace } from "../types";
 
 interface WelcomeScreenProps {
   recent: Workspace[];
@@ -26,6 +29,8 @@ export default function WelcomeScreen({
   onOpenMarkdown,
   onOpenSettings,
 }: WelcomeScreenProps) {
+  const { t, language } = useI18n();
+  const desktop = isTauri();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLowerCase();
   const searching = normalizedQuery.length > 0;
@@ -34,17 +39,27 @@ export default function WelcomeScreen({
       recent.filter(
         (item) =>
           item.name.toLowerCase().includes(normalizedQuery) ||
-          item.folder.toLowerCase().includes(normalizedQuery),
+          item.folder.toLowerCase().includes(normalizedQuery) ||
+          (item.rootPath ?? "").toLowerCase().includes(normalizedQuery),
       ),
     [recent, normalizedQuery],
   );
 
-  let summary = `${recent.length} ${recent.length === 1 ? "project" : "projects"} on this device`;
+  let summary = t(recent.length === 1 ? "welcome.summaryOne" : "welcome.summaryMany", {
+    count: recent.length,
+  });
   if (recent.length === 0) {
-    summary = "Open a local folder to get started.";
+    summary = t("welcome.summaryEmpty");
   } else if (searching) {
-    summary = `${filtered.length} matching ${filtered.length === 1 ? "project" : "projects"}`;
+    summary = t(
+      filtered.length === 1 ? "welcome.summaryMatchingOne" : "welcome.summaryMatchingMany",
+      { count: filtered.length },
+    );
   }
+
+  const emptyDescription = desktop
+    ? t("welcome.noRecentDescription")
+    : t("welcome.noRecentBrowserDescription");
 
   return (
     <div className="welcome-screen">
@@ -52,30 +67,30 @@ export default function WelcomeScreen({
         <div className="welcome-brand">
           <BrandMark />
           <div className="welcome-brand-copy">
-            <strong>Mashiro Workspace</strong>
-            <span>Version 0.1.0</span>
+            <strong>{APP_NAME}</strong>
+            <span>{t("app.version", { version: APP_VERSION })}</span>
           </div>
         </div>
 
-        <nav className="welcome-nav" aria-label="Welcome">
+        <nav className="welcome-nav" aria-label={t("welcome.projects")}>
           <span className="welcome-nav-item is-current" aria-current="page">
             <Icon name="projects" />
-            Projects
+            {t("welcome.projects")}
           </span>
           <button type="button" className="welcome-nav-item" onClick={onOpenMarkdown}>
             <Icon name="markdown" />
-            Markdown
+            {t("welcome.markdown")}
           </button>
           <button type="button" className="welcome-nav-item" onClick={onOpenSettings}>
             <Icon name="settings" />
-            Settings
+            {t("welcome.settings")}
           </button>
         </nav>
 
         <div className="welcome-sidebar-footer">
           <span className="status-pill">
             <i className="status-dot" />
-            Local-first workspace
+            {t("welcome.localWorkspaceTag")}
           </span>
         </div>
       </aside>
@@ -88,8 +103,8 @@ export default function WelcomeScreen({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search projects"
-              aria-label="Search projects"
+              placeholder={t("welcome.searchProjects")}
+              aria-label={t("welcome.searchProjects")}
               autoComplete="off"
               spellCheck={false}
             />
@@ -97,11 +112,11 @@ export default function WelcomeScreen({
           <div className="welcome-actions">
             <button type="button" className="button button--secondary" onClick={onOpenMarkdown}>
               <Icon name="markdown" />
-              New Markdown
+              {t("welcome.newMarkdown")}
             </button>
             <button type="button" className="button button--primary" onClick={onOpenFolder}>
               <Icon name="folderOpen" />
-              Open Folder
+              {t("welcome.openFolder")}
             </button>
           </div>
         </header>
@@ -110,18 +125,18 @@ export default function WelcomeScreen({
           <section className="welcome-section" aria-labelledby="welcome-projects-title">
             <header className="welcome-section-head">
               <div>
-                <h1 id="welcome-projects-title">Projects</h1>
+                <h1 id="welcome-projects-title">{t("welcome.projects")}</h1>
                 <p>{summary}</p>
               </div>
               {recent.length > 0 && (
                 <span className="welcome-count">
-                  {recent.length.toString().padStart(2, "0")} recent
+                  {t("welcome.recentBadge", { count: recent.length })}
                 </span>
               )}
             </header>
 
             {filtered.length > 0 && (
-              <ul className="project-list">
+              <ul className="project-list" aria-label={t("welcome.projectsList")}>
                 {filtered.map((item) => (
                   <li className="project-row" key={item.id}>
                     <button
@@ -132,17 +147,22 @@ export default function WelcomeScreen({
                       <span className="project-icon">{getProjectInitial(item.name)}</span>
                       <span className="project-copy">
                         <strong>{item.name}</strong>
-                        <span>Local folder · {item.folder}</span>
+                        <span title={item.rootPath ?? item.folder}>
+                          {item.rootPath ??
+                            `${t("welcome.localFolder")} · ${item.folder}`}
+                        </span>
                       </span>
-                      <span className="project-meta">{formatRelativeTime(item.openedAt)}</span>
+                      <span className="project-meta">
+                        {formatRelativeTime(item.openedAt, language)}
+                      </span>
                       <Icon name="arrowUpRight" />
                     </button>
                     <button
                       type="button"
                       className="project-remove"
                       onClick={() => onRemoveRecent(item.id)}
-                      aria-label={`Remove ${item.name} from recent projects`}
-                      title="Remove from recent projects"
+                      aria-label={t("welcome.removeRecent", { name: item.name })}
+                      title={t("welcome.removeRecentTitle")}
                     >
                       <Icon name="close" />
                     </button>
@@ -156,15 +176,15 @@ export default function WelcomeScreen({
                 <span className="projects-empty-icon">
                   <Icon name="search" />
                 </span>
-                <h2>No matching projects</h2>
-                <p>Try a different project name or folder name.</p>
+                <h2>{t("welcome.noMatchesTitle")}</h2>
+                <p>{t("welcome.noMatchesDescription")}</p>
                 <div className="projects-empty-actions">
                   <button
                     type="button"
                     className="button button--secondary"
                     onClick={() => setQuery("")}
                   >
-                    Clear search
+                    {t("welcome.clearSearch")}
                   </button>
                 </div>
               </div>
@@ -175,15 +195,12 @@ export default function WelcomeScreen({
                 <span className="projects-empty-icon">
                   <Icon name="folderOpen" />
                 </span>
-                <h2>No recent projects</h2>
-                <p>
-                  Open a local folder to add it to this list. The folder picker currently records
-                  the folder name only; native path and file-tree access are not connected yet.
-                </p>
+                <h2>{t("welcome.noRecentTitle")}</h2>
+                <p>{emptyDescription}</p>
                 <div className="projects-empty-actions">
                   <button type="button" className="button button--primary" onClick={onOpenFolder}>
                     <Icon name="folderOpen" />
-                    Open Folder
+                    {t("welcome.openFolder")}
                   </button>
                   <button
                     type="button"
@@ -191,7 +208,7 @@ export default function WelcomeScreen({
                     onClick={onOpenMarkdown}
                   >
                     <Icon name="markdown" />
-                    Open Markdown
+                    {t("welcome.openMarkdown")}
                   </button>
                 </div>
               </div>
@@ -200,8 +217,10 @@ export default function WelcomeScreen({
         </div>
 
         <footer className="welcome-footer">
-          <span>Local-first by default</span>
-          <span>Mashiro Workspace · Version 0.1.0</span>
+          <span>{t("app.localFirst")}</span>
+          <span>
+            {t("app.name")} · {t("app.version", { version: APP_VERSION })}
+          </span>
         </footer>
       </main>
     </div>

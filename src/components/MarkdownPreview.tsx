@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "../lib/i18n";
 
 function renderInline(value: string): ReactNode[] {
   const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
@@ -21,6 +22,7 @@ function renderInline(value: string): ReactNode[] {
 }
 
 export default function MarkdownPreview({ source }: { source: string }) {
+  const { t } = useI18n();
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   let codeLines: string[] = [];
@@ -89,7 +91,7 @@ export default function MarkdownPreview({ source }: { source: string }) {
 
   return (
     <div className="markdown-rendered">
-      {blocks.length ? blocks : <p className="preview-empty">Nothing to preview yet.</p>}
+      {blocks.length ? blocks : <p className="preview-empty">{t("markdown.previewEmpty")}</p>}
     </div>
   );
 }

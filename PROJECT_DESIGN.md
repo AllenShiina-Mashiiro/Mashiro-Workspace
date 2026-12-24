@@ -15,25 +15,30 @@ Mashiro Workspace is a local-first desktop environment for notes, projects, and 
 
 ## Current experience
 
-1. **Startup:** a branded splash rendered from `index.html` is visible while the frontend bundle loads. Local preferences are read synchronously, so the app does not add an artificial waiting period.
-2. **Welcome screen:** an IDE-style project launcher with category navigation, project search, Open Folder / New Markdown actions, recent-workspace rows with relative timestamps, and removable entries. It deliberately avoids marketing hero sections.
-3. **Workbench:** title bar, activity rail, collapsible workspace sidebar, editor tabs, page content, and a bottom status bar. The sidebar collapses automatically in narrow windows and can be reopened from the title bar.
-4. **Settings:** persisted comfortable/compact density plus Markdown editor font size and line height, both independent of the interface scale.
+1. **Startup card:** a branded React startup card is shown while local preferences and fonts initialize. It holds briefly, fades out, and then enters Welcome. It is a single visual state, not a fabricated multi-step progress sequence.
+2. **Welcome screen:** an IDE-style project launcher with category navigation, project search, Open Folder / New Markdown actions, recent-workspace rows with relative timestamps, and removable entries. In Tauri, Open Folder uses the native dialog and records the real project root path. The browser preview keeps a name-only fallback.
+3. **Workbench:** title bar, activity rail, collapsible workspace sidebar, editor tabs, page content, terminal panel, and a bottom status bar. The sidebar contains the real project file tree when a project root is open and collapses automatically in narrow windows.
+4. **Settings window:** an IDE-style modal with category search, General / Appearance / Markdown editor / Terminal / Storage / About, and OK / Cancel / Apply semantics. It covers interface language, density, and editor typography.
 5. **Markdown:** create, edit, rename, delete, search, preview, import, export, and localStorage persistence. Editor typography is configurable in Settings.
+6. **Code viewer:** project files open in read-only tabs with syntax highlighting, line numbers, language detection, copying, and binary/size guards.
+7. **Terminal:** a bottom panel runs Windows PowerShell commands in the project root, captures stdout/stderr and exit codes, keeps command history, and remembers the working directory. Commands are non-interactive and state other than the working directory is not preserved between calls.
+8. **Language:** interface text switches between Simplified Chinese and English, follows the browser/system language on first launch, and persists the selected language.
 
 ## Important current limitation
 
-The browser folder picker currently records the selected folder's display name and a recent-workspace entry. It does **not** obtain a durable native filesystem permission, resolve a reliable absolute path, create a project directory, or enumerate and edit files in that folder. Reopening a recent entry restores the UI context only. A later milestone must integrate Tauri's native dialog and filesystem APIs, permissions/capabilities, and a deliberate project model before claiming real project-folder support.
+The Tauri app now selects a real local project folder through the official dialog plugin and reads the directory tree through project-scoped Rust commands. Access is read-only: the app can enumerate folders and open text files for viewing, but it does **not** yet edit or save project files, and an `.md` file opened from the tree is not connected to the Markdown document store. Folder contents are not copied into WebView storage. The browser preview still lacks a reliable native path and falls back to remembering the selected folder name.
 
-Markdown documents remain in the WebView's localStorage under `mashiro.workspace.markdown.v1`. Recent workspace metadata uses `mashiro.workspace.recent.v1`; interface density and editor typography use `mashiro.workspace.settings.v1`. These are prototype persistence layers, not SQLite or native file storage.
+Markdown documents remain in the WebView's localStorage under `mashiro.workspace.markdown.v1`. Recent workspace metadata uses `mashiro.workspace.recent.v1` and may include the selected root path; interface language, density, and editor typography use `mashiro.workspace.settings.v1`. These are prototype persistence layers, not SQLite or native document storage.
 
 ## Visual system
 
-- The startup screen is an intentional branded loading state shown while the frontend loads, not a fixed delay.
+- The startup card is an intentional branded state shown while local settings and fonts initialize. It has a short minimum display time so it does not flash, followed by a fade transition.
 - Interface chrome uses the system UI font (`Segoe UI Variable Text` / `Segoe UI` on Windows) to match the reference JetBrains IDE screenshots. This deliberately revises the original "JetBrains Mono for the whole interface" direction. JetBrains Mono, with Cascadia Code / Cascadia Mono / Consolas fallbacks, remains the editor, preview, and code font.
 - Interface sizing is `rem`-based. The root font size follows the window through `clamp()`, and controls, spacing, panels, icons, and status bars scale together. Comfortable and Compact densities adjust the baseline.
-- Markdown editor font size (12–24 px) and line height (1.4–2.2) are independent user settings and are not affected by window size.
-- Layout is responsive: the workspace sidebar collapses below 1280 px and can be reopened, while overview and settings grids fall back to a single column when their content area becomes narrow.
+- Markdown/code font size (12–24 px) and line height (1.4–2.2) are independent user settings and are not affected by window size.
+- The settings window uses a desktop two-pane layout with searchable categories, grouped form rows, and a footer action bar.
+- Layout is responsive: the workspace sidebar collapses below 1280 px and can be reopened, while overview content falls back to a single column when its content area becomes narrow.
+- File reading is project-root-scoped and rejects path traversal, absolute paths, and symlink escapes. Text is limited to 2 MB and binary files are not decoded.
 
 ## Architecture principles
 
@@ -56,10 +61,16 @@ A top-level `plugins/` directory is reserved for future extensions. It currently
 | UI | React 19 + TypeScript |
 | Build | Vite |
 | Native operations | Rust |
+| Project selection | `tauri-plugin-dialog` (open-only capability) |
+| Project file access | Rust commands scoped to the selected project root |
+| Terminal | `powershell.exe` launched by Rust; one non-interactive command per entry |
+| Code highlighting | `highlight.js`, dynamically imported when a code tab is viewed |
 | Interface typography | System UI font; responsive `rem` scale |
 | Editor typography | JetBrains Mono stack; configurable font size and line height |
+| Interface language | English / Simplified Chinese local dictionary |
 | Relational persistence | SQLite, planned |
 | Markdown editor | Current textarea; CodeMirror 6 considered later |
+| File-backed Markdown | Planned; current Markdown documents remain in localStorage |
 | Vault key derivation | Argon2id, planned |
 | Vault encryption | XChaCha20-Poly1305, planned |
 | Graph visualization | React Flow, optional future module |
@@ -68,7 +79,7 @@ A top-level `plugins/` directory is reserved for future extensions. It currently
 
 ### Phase 0 — Application shell
 - [x] Tauri + React + TypeScript scaffold
-- [x] Branded startup screen
+- [x] Branded startup card and fade transition
 - [x] IDE-inspired workbench shell
 - [x] Welcome screen and recent workspace metadata
 - [x] IDE-style project launcher with search and recent-project management
@@ -76,26 +87,35 @@ A top-level `plugins/` directory is reserved for future extensions. It currently
 - [x] Persisted comfortable/compact density preference
 - [x] Responsive interface typography scale
 - [x] Independent Markdown editor font size and line height settings
+- [x] English / Simplified Chinese interface switch
+- [x] IDE-style settings window with search and OK / Cancel / Apply
+- [x] Native folder picker, project file tree, and read-only code viewer
+- [x] Bottom PowerShell terminal with working-directory persistence
+- [x] Rust unit tests for path validation, text decoding, and PowerShell execution
 - [ ] Draggable panel resizing and persisted panel layout
 - [ ] Native window chrome and polished window controls
-- [ ] Automated checks and basic test structure
+- [ ] Frontend automated tests and CI
 
 ### Phase 1 — Markdown
 - [x] Basic Markdown editor and preview
 - [x] Create, rename, delete, search
 - [x] Import and export
 - [x] WebView localStorage persistence
-- [ ] Choose managed workspace files vs user-selected folders
-- [ ] Native file open/save and folder tree
+- [x] Native folder tree (read-only, via Explorer)
+- [ ] Choose managed workspace files vs user-selected folders for Markdown authoring
+- [ ] Native Markdown file open/save and file-backed editing
+- [ ] Connect .md files from Explorer to the Markdown editor
 - [ ] Recovery, backup, migration, and keyboard shortcuts
 - [ ] Rich editor integration
 
 ### Phase 2 — Native project management
-- [ ] Tauri dialog and filesystem integration
-- [ ] Durable project location model
+- [x] Tauri dialog integration and project-scoped filesystem commands
+- [x] Durable recent project root paths (stored in localStorage for now)
+- [x] Safe folder enumeration and text-file reading
+- [x] Open and switch between multiple recent projects
+- [ ] Project file editing/saving
+- [ ] File watcher for external changes
 - [ ] Create project folder
-- [ ] Enumerate folders and files safely
-- [ ] Open and manage multiple projects
 
 ### Phase 3 — Vault
 - [ ] Threat model and security design
@@ -122,6 +142,6 @@ A top-level `plugins/` directory is reserved for future extensions. It currently
 
 1. Inspect the current implementation before changing it.
 2. Keep changes focused and reviewable.
-3. Run TypeScript checks and production builds after meaningful changes.
-4. Test domain logic and security-sensitive behavior.
+3. Run `npm run build` and `cargo test --manifest-path src-tauri/Cargo.toml --lib` after meaningful changes.
+4. Test filesystem and PowerShell behavior against a real Windows desktop session.
 5. Document limitations accurately; do not mark unimplemented native capabilities as complete.

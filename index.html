@@ -7,13 +7,6 @@
     <meta name="description" content="A modular, local-first desktop workspace." />
     <title>Mashiro Workspace</title>
     <style>
-      :root {
-        color-scheme: dark;
-        font-family: "Segoe UI Variable Text", "Segoe UI", "Inter", "Helvetica Neue", Arial,
-          sans-serif;
-        font-size: clamp(17px, calc(11px + 0.24vw + 0.22vh), 26px);
-      }
-
       html,
       body,
       #root {
@@ -24,101 +17,11 @@
         margin: 0;
         background: #17181c;
         color: #dcdfe5;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      .boot {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        height: 100%;
-        background:
-          radial-gradient(ellipse at 50% 42%, rgba(79, 108, 154, 0.18), transparent 42%),
-          #17181c;
-      }
-
-      .boot-brand {
-        display: flex;
-        align-items: center;
-        gap: 0.85rem;
-        font-size: clamp(18px, 1.4vw, 26px);
-        font-weight: 650;
-        letter-spacing: -0.02em;
-      }
-
-      .boot-mark {
-        display: inline-grid;
-        place-items: center;
-        width: 2.2rem;
-        height: 2.2rem;
-        padding-right: 0.18em;
-        border-radius: 0.55rem;
-        background: linear-gradient(145deg, #a7c5f1, #7fa2d8);
-        color: #141b25;
-        font-family: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, monospace;
-        font-size: 1.45rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.18em;
-      }
-
-      .boot-mark span {
-        color: #2d4667;
-      }
-
-      .boot-bar {
-        width: clamp(140px, 18vw, 220px);
-        height: 3px;
-        overflow: hidden;
-        border-radius: 99px;
-        background: #2a2e35;
-      }
-
-      .boot-bar span {
-        display: block;
-        width: 42%;
-        height: 100%;
-        border-radius: inherit;
-        background: #8fb4ee;
-        animation: boot-loading 900ms ease-in-out infinite alternate;
-      }
-
-      .boot p {
-        margin: 0;
-        color: #858c98;
-        font-size: clamp(12px, 0.8vw + 0.3vh, 16px);
-      }
-
-      @keyframes boot-loading {
-        from {
-          transform: translateX(-110%);
-        }
-        to {
-          transform: translateX(235%);
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .boot-bar span {
-          width: 65%;
-          animation: none;
-        }
       }
     </style>
   </head>
   <body>
-    <div id="root">
-      <div class="boot" role="status" aria-label="Starting Mashiro Workspace">
-        <div class="boot-brand">
-          <span class="boot-mark" aria-hidden="true">m<span>.</span></span>
-          <strong>Mashiro Workspace</strong>
-        </div>
-        <div class="boot-bar" aria-hidden="true"><span></span></div>
-        <p>Loading local workspace…</p>
-      </div>
-    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

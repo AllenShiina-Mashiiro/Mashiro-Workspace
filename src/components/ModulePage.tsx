@@ -1,5 +1,6 @@
 import Icon from "./Icon";
 import type { IconName } from "./Icon";
+import { useI18n } from "../lib/i18n";
 
 interface ModulePageProps {
   icon: IconName;
@@ -16,11 +17,13 @@ export default function ModulePage({
   status,
   description,
 }: ModulePageProps) {
+  const { t } = useI18n();
+
   return (
     <section className="page-container" aria-labelledby="module-title">
       <header className="page-header">
         <div>
-          <div className="eyebrow">WORKSPACE MODULE</div>
+          <div className="eyebrow">{t("module.eyebrow")}</div>
           <div className="module-heading">
             <span className="module-heading-icon">
               <Icon name={icon} />
@@ -41,11 +44,9 @@ export default function ModulePage({
         <span className="placeholder-icon">
           <Icon name={icon} />
         </span>
-        <h2>{title} is not available yet.</h2>
+        <h2>{t("module.unavailable", { title })}</h2>
         <p>{description}</p>
-        <span className="placeholder-note">
-          This module is part of the Mashiro Workspace roadmap.
-        </span>
+        <span className="placeholder-note">{t("module.note")}</span>
       </div>
     </section>
   );

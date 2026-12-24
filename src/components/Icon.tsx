@@ -14,7 +14,17 @@ export type IconName =
   | "close"
   | "arrowUpRight"
   | "trash"
-  | "plus";
+  | "plus"
+  | "file"
+  | "terminal"
+  | "chevronRight"
+  | "chevronDown"
+  | "refresh"
+  | "copy"
+  | "check"
+  | "info"
+  | "appearance"
+  | "alert";
 
 const ICON_PATHS: Record<IconName, ReactNode> = {
   overview: (
@@ -92,6 +102,63 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  file: (
+    <>
+      <path d="M6.5 3h7l4 4v14h-11z" />
+      <path d="M13.5 3v4h4" />
+    </>
+  ),
+  terminal: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="m7 9 3 3-3 3" />
+      <path d="M13 15h4" />
+    </>
+  ),
+  chevronRight: <path d="m9 6 6 6-6 6" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  refresh: (
+    <>
+      <path d="M20 11a8 8 0 0 0-14.5-4.5L3 9" />
+      <path d="M3 4v5h5" />
+      <path d="M4 13a8 8 0 0 0 14.5 4.5L21 15" />
+      <path d="M21 20v-5h-5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </>
+  ),
+  check: <path d="m5 12 4.5 4.5L19 7" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5" />
+      <path d="M12 7.5v.01" />
+    </>
+  ),
+  appearance: (
+    <>
+      <path d="M4 6h10" />
+      <path d="M18 6h2" />
+      <circle cx="16" cy="6" r="2" />
+      <path d="M4 12h2" />
+      <path d="M10 12h10" />
+      <circle cx="8" cy="12" r="2" />
+      <path d="M4 18h8" />
+      <path d="M16 18h4" />
+      <circle cx="14" cy="18" r="2" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 4 3 20h18z" />
+      <path d="M12 10v5" />
+      <path d="M12 18v.01" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className }: { name: IconName; className?: string }) {

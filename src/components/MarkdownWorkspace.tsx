@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, CSSProperties } from "react";
-import Icon from "./Icon";
-import MarkdownPreview from "./MarkdownPreview";
 import { createId } from "../lib/id";
 import { formatRelativeTime } from "../lib/format";
+import { useI18n } from "../lib/i18n";
+import Icon from "./Icon";
+import MarkdownPreview from "./MarkdownPreview";
 import "./MarkdownWorkspace.css";
 
 type MarkdownDocument = {
@@ -14,14 +15,19 @@ type MarkdownDocument = {
   updatedAt: string;
 };
 
+interface MarkdownWorkspaceProps {
+  editorFontSize: number;
+  editorLineHeight: number;
+}
+
 const STORAGE_KEY = "mashiro.workspace.markdown.v1";
 
-function createDocument(): MarkdownDocument {
+function createDocument(labels: { title: string; content: string }): MarkdownDocument {
   const now = new Date().toISOString();
   return {
     id: createId("document"),
-    title: "Untitled document",
-    content: "# Untitled document\n\nStart writing here...",
+    title: labels.title,
+    content: labels.content,
     createdAt: now,
     updatedAt: now,
   };
@@ -47,19 +53,15 @@ function readDocuments(): MarkdownDocument[] {
   }
 }
 
-function getDocumentTitle(document: MarkdownDocument): string {
-  return document.title.trim() || "Untitled document";
-}
-
-interface MarkdownWorkspaceProps {
-  editorFontSize: number;
-  editorLineHeight: number;
+function documentTitle(document: MarkdownDocument, fallback: string): string {
+  return document.title.trim() || fallback;
 }
 
 export default function MarkdownWorkspace({
   editorFontSize,
   editorLineHeight,
 }: MarkdownWorkspaceProps) {
+  const { t, language } = useI18n();
   const [documents, setDocuments] = useState<MarkdownDocument[]>(readDocuments);
   const [selectedId, setSelectedId] = useState<string | null>(
     () => readDocuments()[0]?.id ?? null,
@@ -70,6 +72,9 @@ export default function MarkdownWorkspace({
   const importRef = useRef<HTMLInputElement>(null);
 
   const selected = documents.find((document) => document.id === selectedId) ?? null;
+  const selectedTitle = selected
+    ? documentTitle(selected, t("markdown.untitled"))
+    : "";
   const normalizedSearch = search.trim().toLowerCase();
   const filtered = useMemo(
     () =>
@@ -101,7 +106,10 @@ export default function MarkdownWorkspace({
   }
 
   function addDocument() {
-    const document = createDocument();
+    const document = createDocument({
+      title: t("markdown.untitled"),
+      content: t("markdown.defaultContent"),
+    });
     setDocuments((current) => [document, ...current]);
     setSelectedId(document.id);
     setMode("edit");
@@ -110,7 +118,7 @@ export default function MarkdownWorkspace({
 
   function deleteSelected() {
     if (!selected) return;
-    if (!window.confirm(`Delete "${getDocumentTitle(selected)}"? This cannot be undone.`)) return;
+    if (!window.confirm(t("markdown.deleteConfirm", { title: selectedTitle }))) return;
 
     const remaining = documents.filter((document) => document.id !== selected.id);
     setDocuments(remaining);
@@ -125,8 +133,7 @@ export default function MarkdownWorkspace({
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download =
-      getDocumentTitle(selected).replace(/[\\/:*?"<>|]/g, "-") + ".md";
+    anchor.download = selectedTitle.replace(/[\\/:*?"<>|]/g, "-") + ".md";
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -137,7 +144,7 @@ export default function MarkdownWorkspace({
 
     try {
       const content = await file.text();
-      const title = file.name.replace(/\.md$/i, "") || "Imported document";
+      const title = file.name.replace(/\.md$/i, "") || t("markdown.importedDocument");
       const now = new Date().toISOString();
       const document: MarkdownDocument = {
         id: createId("document"),
@@ -152,11 +159,13 @@ export default function MarkdownWorkspace({
       setMode("edit");
       setSearch("");
     } catch {
-      window.alert("Could not import that file. Check that it is readable and try again.");
+      window.alert(t("markdown.importError"));
     } finally {
       event.target.value = "";
     }
   }
+
+  const locale = language === "zh-CN" ? "zh-CN" : "en-US";
 
   return (
     <section
@@ -171,15 +180,15 @@ export default function MarkdownWorkspace({
       <aside className="document-sidebar">
         <div className="document-sidebar-head">
           <div>
-            <span className="module-kicker">YOUR DOCUMENTS</span>
-            <h2>Markdown</h2>
+            <span className="module-kicker">{t("markdown.kicker")}</span>
+            <h2>{t("section.markdown")}</h2>
           </div>
           <button
             type="button"
             className="new-document-button"
             onClick={addDocument}
-            aria-label="New document"
-            title="New document"
+            aria-label={t("markdown.newDocument")}
+            title={t("markdown.newDocument")}
           >
             <Icon name="plus" />
           </button>
@@ -191,8 +200,8 @@ export default function MarkdownWorkspace({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Find a document"
-            aria-label="Find a document"
+            placeholder={t("markdown.findDocument")}
+            aria-label={t("markdown.findDocument")}
             autoComplete="off"
           />
         </label>
@@ -214,23 +223,23 @@ export default function MarkdownWorkspace({
                 <Icon name="markdown" />
               </span>
               <span className="document-list-copy">
-                <strong>{getDocumentTitle(document)}</strong>
-                <small>{formatRelativeTime(document.updatedAt)}</small>
+                <strong>{documentTitle(document, t("markdown.untitled"))}</strong>
+                <small>{formatRelativeTime(document.updatedAt, language)}</small>
               </span>
             </button>
           ))}
           {filtered.length === 0 && (
             <div className="document-list-empty">
-              {documents.length
-                ? "No matching documents."
-                : "No documents yet. Create one to get started."}
+              {documents.length ? t("markdown.noMatches") : t("markdown.noDocuments")}
             </div>
           )}
         </div>
 
         <div className="document-sidebar-footer">
           <span className="status-dot" />
-          {documents.length} {documents.length === 1 ? "document" : "documents"} stored locally
+          {t(documents.length === 1 ? "markdown.countOne" : "markdown.countMany", {
+            count: documents.length,
+          })}
         </div>
       </aside>
 
@@ -239,22 +248,22 @@ export default function MarkdownWorkspace({
           <>
             <div className="editor-toolbar">
               <div className="editor-breadcrumb">
-                <span>Markdown</span>
+                <span>{t("section.markdown")}</span>
                 <span className="breadcrumb-separator" aria-hidden="true">
                   /
                 </span>
-                <strong>{getDocumentTitle(selected)}</strong>
+                <strong>{selectedTitle}</strong>
               </div>
 
               <div className="editor-actions">
-                <div className="segmented-control" role="group" aria-label="Editor mode">
+                <div className="segmented-control" role="group" aria-label={t("markdown.editorMode")}>
                   <button
                     type="button"
                     className={"segmented-button" + (mode === "edit" ? " is-active" : "")}
                     onClick={() => setMode("edit")}
                     aria-pressed={mode === "edit"}
                   >
-                    Edit
+                    {t("markdown.edit")}
                   </button>
                   <button
                     type="button"
@@ -262,7 +271,7 @@ export default function MarkdownWorkspace({
                     onClick={() => setMode("preview")}
                     aria-pressed={mode === "preview"}
                   >
-                    Preview
+                    {t("markdown.preview")}
                   </button>
                 </div>
                 <span className="toolbar-divider" />
@@ -270,44 +279,50 @@ export default function MarkdownWorkspace({
                   type="button"
                   className="editor-action-button"
                   onClick={() => importRef.current?.click()}
+                  title={t("markdown.import")}
                 >
                   <Icon name="folderOpen" />
-                  Import
+                  {t("markdown.import")}
                 </button>
-                <button type="button" className="editor-action-button" onClick={exportSelected}>
+                <button
+                  type="button"
+                  className="editor-action-button"
+                  onClick={exportSelected}
+                  title={t("markdown.export")}
+                >
                   <Icon name="arrowUpRight" />
-                  Export
+                  {t("markdown.export")}
                 </button>
                 <button
                   type="button"
                   className="editor-delete-button"
                   onClick={deleteSelected}
-                  title="Delete document"
+                  title={t("markdown.deleteTitle")}
                 >
                   <Icon name="trash" />
-                  Delete
+                  {t("markdown.delete")}
                 </button>
               </div>
             </div>
 
             <div className="document-title-field">
               <input
-                aria-label="Document title"
+                aria-label={t("markdown.titleAria")}
                 value={selected.title}
                 onChange={(event) => updateSelected({ title: event.target.value })}
-                placeholder="Untitled document"
+                placeholder={t("markdown.untitled")}
               />
-              <span>Saved on this device</span>
+              <span>{t("markdown.saved")}</span>
             </div>
 
             {mode === "edit" ? (
               <textarea
                 className="markdown-textarea"
-                aria-label="Markdown source"
+                aria-label={t("markdown.sourceAria")}
                 value={selected.content}
                 onChange={(event) => updateSelected({ content: event.target.value })}
                 spellCheck={false}
-                placeholder="Start writing in Markdown..."
+                placeholder={t("markdown.sourcePlaceholder")}
               />
             ) : (
               <div className="markdown-preview-scroll">
@@ -316,9 +331,13 @@ export default function MarkdownWorkspace({
             )}
 
             <div className="editor-statusbar">
-              <span>Markdown</span>
-              <span>{selected.content.length.toLocaleString("en-US")} characters</span>
-              <span>Local storage</span>
+              <span>{t("section.markdown")}</span>
+              <span>
+                {t("markdown.characters", {
+                  count: selected.content.length.toLocaleString(locale),
+                })}
+              </span>
+              <span>{t("markdown.localStorage")}</span>
             </div>
           </>
         ) : (
@@ -326,12 +345,12 @@ export default function MarkdownWorkspace({
             <span className="markdown-welcome-icon">
               <Icon name="markdown" />
             </span>
-            <h2>Your ideas, in plain text.</h2>
-            <p>Create a document or import an existing Markdown file to begin.</p>
+            <h2>{t("markdown.welcomeTitle")}</h2>
+            <p>{t("markdown.welcomeDescription")}</p>
             <div className="markdown-welcome-actions">
               <button type="button" className="button button--primary" onClick={addDocument}>
                 <Icon name="plus" />
-                New document
+                {t("markdown.newDocument")}
               </button>
               <button
                 type="button"
@@ -339,7 +358,7 @@ export default function MarkdownWorkspace({
                 onClick={() => importRef.current?.click()}
               >
                 <Icon name="folderOpen" />
-                Import .md file
+                {t("markdown.importFile")}
               </button>
             </div>
           </div>
@@ -351,14 +370,10 @@ export default function MarkdownWorkspace({
           accept=".md,.markdown,.txt,text/markdown,text/plain"
           hidden
           onChange={importDocument}
+          aria-label={t("markdown.importAria")}
         />
 
-        {storageError && (
-          <div className="storage-warning">
-            Browser storage is full. Recent changes may not persist; export your document to keep
-            a copy.
-          </div>
-        )}
+        {storageError && <div className="storage-warning">{t("markdown.storageFull")}</div>}
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import {
   clampEditorFontSize,
   clampEditorLineHeight,
   DEFAULT_SETTINGS,
+  resolveLanguage,
 } from "./preferences";
 import type { AppSettings, Workspace } from "../types";
 
@@ -54,7 +55,8 @@ function isWorkspace(value: unknown): value is Workspace {
     typeof item.id === "string" &&
     typeof item.name === "string" &&
     typeof item.folder === "string" &&
-    typeof item.openedAt === "string"
+    typeof item.openedAt === "string" &&
+    (item.rootPath === undefined || typeof item.rootPath === "string")
   );
 }
 
@@ -70,6 +72,7 @@ export function loadSettings(): AppSettings {
 
   return {
     density: record.density === "compact" ? "compact" : DEFAULT_SETTINGS.density,
+    language: resolveLanguage(record.language),
     editorFontSize: clampEditorFontSize(record.editorFontSize),
     editorLineHeight: clampEditorLineHeight(record.editorLineHeight),
   };
